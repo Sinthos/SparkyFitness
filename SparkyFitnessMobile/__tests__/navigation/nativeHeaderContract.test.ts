@@ -787,6 +787,35 @@ describe('native header navigation contract', () => {
     }
   });
 
+  it("only allows topInset: 'android-only' on modal routes", () => {
+    // On iOS 26+ with Liquid Glass off, a pushed (card) screen starts at the
+    // very top of the window; `topInset: 'android-only'` drops insets.top on
+    // iOS and draws its header buttons under the status bar / Dynamic Island.
+    const rootStackScreenFiles = resolveRootStackScreenFiles(
+      appSource,
+      safeScreensSource
+    );
+    const offenders = [...rootStackScreenFiles.entries()]
+      .filter(([route, relativePath]) => {
+        const source = readMobileFile(relativePath);
+        if (!/topInset\s*:[^,}]*['"]android-only['"]/.test(source)) {
+          return false;
+        }
+        const block = getStackScreenBlock(appSource, route);
+        return !block || !/presentation\s*:\s*['"]modal['"]/.test(block);
+      })
+      .map(([route, relativePath]) => `${route} (${relativePath})`);
+
+    if (offenders.length > 0) {
+      failNativeHeaderContract(
+        [
+          "Non-modal root-stack screens must not pass topInset: 'android-only' (their custom header sits under the iOS status bar when Liquid Glass is off).",
+          `Offending routes: ${formatList(offenders)}.`,
+        ].join('\n')
+      );
+    }
+  });
+
   it('hides screen-owned React headers on iOS when native header items are used', () => {
     const rootStackScreenFiles = resolveRootStackScreenFiles(
       appSource,

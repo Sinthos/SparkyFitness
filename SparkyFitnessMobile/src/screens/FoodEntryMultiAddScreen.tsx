@@ -341,7 +341,6 @@ const FoodEntryMultiAddScreen: React.FC<FoodEntryMultiAddScreenProps> = ({
   }, [navigation, isSubmitting]);
 
   const header = useScreenHeader({
-    topInset: 'android-only',
     title: t('foodEntryMultiAdd.title', { defaultValue: 'Review' }),
     nativeTitle: t('foodEntryMultiAdd.title', { defaultValue: 'Review' }),
     left: { kind: 'back', disabled: isSubmitting },
